@@ -1,0 +1,3 @@
+aws_region      = "us-east-1"
+sender_email    = "verified-sender@example.com"
+frontend_origin = "http://localhost:5173"

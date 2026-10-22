@@ -1,0 +1,24 @@
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Python environments and bytecode
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Terraform state, local build artifacts, and provider cache
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfplan
+terraform/build/*
+!terraform/build/.gitkeep
+terraform/*.auto.tfvars
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
