@@ -79,9 +79,12 @@ resource "aws_iam_role_policy" "processor" {
         Resource = aws_dynamodb_table.jobs.arn
       },
       {
-        Effect   = "Allow"
-        Action   = ["ses:SendEmail"]
-        Resource = aws_ses_email_identity.sender.arn
+        Effect = "Allow"
+        Action = ["ses:SendEmail"]
+        Resource = concat(
+          [aws_ses_email_identity.sender.arn],
+          [for recipient in aws_ses_email_identity.recipients : recipient.arn]
+        )
       }
     ]
   })

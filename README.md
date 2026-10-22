@@ -38,8 +38,10 @@ configured.
    ```
 
    Edit `terraform\terraform.tfvars` and set `sender_email` to an address you
-   control. Terraform creates an SES identity and sends a verification email;
-   confirm it in your inbox before trying to generate an image.
+   control. Add any recipient addresses that need verification while SES is in
+   the sandbox to `ses_recipient_emails`. Terraform creates SES identities and
+   sends verification emails; confirm each identity in its inbox before trying
+   to generate an image.
 
    ```powershell
    cd terraform

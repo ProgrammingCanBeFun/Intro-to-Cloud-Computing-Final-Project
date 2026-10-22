@@ -1,3 +1,7 @@
-aws_region      = "us-east-1"
-sender_email    = "cameronconrad06@gmail.com"
-frontend_origin = "http://localhost:5173"
+aws_region   = "us-east-2"
+sender_email = "cameronconrad06@gmail.com"
+ses_recipient_emails = [
+  "cameronconrad2006@gmail.com",
+  "cameronconrad06@gmail.com",
+]
+frontend_origin = "https://d2hvd0ybzglakk.cloudfront.net"

@@ -12,7 +12,12 @@ import boto3
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-s3 = boto3.client("s3")
+AWS_REGION = os.environ["AWS_REGION"]
+s3 = boto3.client(
+    "s3",
+    region_name=AWS_REGION,
+    endpoint_url=f"https://s3.{AWS_REGION}.amazonaws.com",
+)
 dynamodb = boto3.resource("dynamodb")
 TABLE_NAME = os.environ["JOBS_TABLE"]
 UPLOAD_BUCKET = os.environ["UPLOAD_BUCKET"]

@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region for the application resources."
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "project_name" {
@@ -13,6 +13,12 @@ variable "project_name" {
 variable "sender_email" {
   description = "SES-verified email address used to send result links."
   type        = string
+}
+
+variable "ses_recipient_emails" {
+  description = "Email addresses to verify as SES recipients while in the sandbox."
+  type        = set(string)
+  default     = []
 }
 
 variable "frontend_origin" {
