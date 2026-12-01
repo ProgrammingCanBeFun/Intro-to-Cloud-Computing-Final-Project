@@ -26,6 +26,44 @@ Set `VITE_API_BASE_URL` in `frontend/.env.local` to the API Gateway URL printed
 by Terraform. Until the API is deployed, the form will explain that it is not
 configured.
 
+## Log in to AWS
+
+Install AWS CLI v2 and authenticate with an AWS account that has permission to
+create the resources in this project. Use the authentication method provided by
+your AWS administrator:
+
+- **IAM Identity Center (SSO):**
+
+  ```powershell
+  aws configure sso --profile pixel-art
+  aws sso login --profile pixel-art
+  ```
+
+- **Access keys:** If your administrator provided access keys, save them in a
+  named profile:
+
+  ```powershell
+  aws configure --profile pixel-art
+  ```
+
+Confirm that the credentials identify the intended AWS account:
+
+```powershell
+aws sts get-caller-identity --profile pixel-art
+```
+
+Select the profile in the current PowerShell window before running Terraform.
+Terraform uses this profile for AWS credentials; the deployment region is set
+by `aws_region` in `terraform\terraform.tfvars`.
+
+```powershell
+$env:AWS_PROFILE = "pixel-art"
+```
+
+Do not add AWS credentials to `terraform.tfvars` or commit them to the
+repository. Replace `pixel-art` in these commands if you use a different
+profile name.
+
 ## Build and deploy
 
 1. From the project root, build the processor package and copy the example
@@ -38,20 +76,30 @@ configured.
    ```
 
    Edit `terraform\terraform.tfvars` and set `sender_email` to an address you
-   control. Add any recipient addresses that need verification while SES is in
-   the sandbox to `ses_recipient_emails`. Terraform creates SES identities and
-   sends verification emails; confirm each identity in its inbox before trying
-   to generate an image.
+   control. Terraform creates the SES sender identity and sends a verification
+   email; confirm it before sending. If you destroy and recreate the identity,
+   confirm the new verification email again. While SES is in the sandbox, add
+   recipient addresses to `ses_recipient_emails`; each recipient must also
+   confirm AWS's verification email. To send to arbitrary addresses, request
+   SES production access in the same region as `aws_region`. The processor
+   always sends from `sender_email`.
 
    ```powershell
    cd terraform
    terraform init
-   terraform apply
+   terraform apply -var="frontend_origin=http://localhost:5173"
    ```
 
-2. Set `frontend_origin` to your deployed CloudFront
-   URL after the first apply, then apply again to restrict API CORS to that
-   origin. The initial default permits local development and deployment setup.
+2. Set `frontend_origin` to your deployed CloudFront URL after the first
+   apply, then apply again to restrict API and upload CORS to that origin. The
+   initial apply needs a valid origin; an empty value in `terraform.tfvars`
+   overrides the variable default and is not valid. If you leave it empty in
+   `terraform.tfvars`, pass the CloudFront origin with `-var` on every
+   subsequent Terraform apply:
+
+   ```powershell
+   terraform apply -var="frontend_origin=https://<cloudfront-domain>"
+   ```
 
 3. Set `VITE_API_BASE_URL` in `frontend/.env.production` to Terraform's
    `api_base_url` output, then build and upload the site:
